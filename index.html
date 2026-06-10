@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة مطابقة عمولات البنوك · Bank Commission Reconciliation</title>
+<style>
+:root{
+  --ink:#0b1220; --ink2:#111c30; --panel:#16233b; --panel2:#1c2c48;
+  --line:#26385a; --line2:#33486f;
+  --gold:#d8b56b; --gold-dim:#a98a45; --gold-soft:#f2dca5;
+  --teal:#5fc9b8; --rose:#e08a8a; --blue:#7da6e0; --violet:#a98ad8;
+  --txt:#eaf0fb; --txt2:#9fb0cc; --txt3:#6b7e9e;
+  --pos:#5fc9b8; --neg:#e08a8a;
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.65);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:
+  radial-gradient(1100px 600px at 85% -10%, #1a2a47 0%, transparent 55%),
+  radial-gradient(900px 500px at 0% 100%, #15233c 0%, transparent 50%),
+  var(--ink);
+  color:var(--txt);
+  font-family:"Segoe UI","Helvetica Neue",system-ui,"Tahoma",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.55;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 22px 80px}
+
+/* ---------- HEADER ---------- */
+header.hero{
+  position:relative;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--ink2) 0%,var(--panel) 100%);
+  padding:30px 32px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:22px;
+}
+header.hero::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 60%,rgba(216,181,107,.07));pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;color:var(--gold);font-weight:600;text-transform:uppercase;direction:ltr;text-align:right}
+.hero h1{font-size:2rem;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+.hero .sub{color:var(--txt2);font-size:.95rem;margin-top:6px}
+.hero .sub .en{direction:ltr;display:inline-block;color:var(--txt3);font-size:.85rem}
+.badge{border:1px solid var(--gold-dim);color:var(--gold-soft);border-radius:999px;
+  padding:7px 16px;font-size:.78rem;font-weight:600;background:rgba(216,181,107,.06);white-space:nowrap}
+
+/* ---------- FILTER BAR ---------- */
+.filters{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.fgroup{flex:1;min-width:165px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 14px}
+.fgroup label{display:block;font-size:.7rem;letter-spacing:.12em;color:var(--txt3);text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:transparent;color:var(--txt2);
+  border-radius:999px;padding:5px 13px;font-size:.82rem;cursor:pointer;transition:.15s;font-family:inherit}
+.chip:hover{border-color:var(--gold-dim);color:var(--txt)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1306;font-weight:700}
+.reset{background:transparent;border:1px solid var(--line2);color:var(--txt2);border-radius:var(--radius-sm);
+  padding:0 20px;font-size:.84rem;cursor:pointer;font-family:inherit;transition:.15s;min-width:120px}
+.reset:hover{border-color:var(--rose);color:var(--rose)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:linear-gradient(160deg,var(--panel) 0%,var(--ink2) 120%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;top:0;inset-inline-start:0;width:3px;height:100%;background:var(--gold)}
+.kpi.t::after{background:var(--teal)} .kpi.b::after{background:var(--blue)} .kpi.v::after{background:var(--violet)}
+.kpi .k-label{font-size:.74rem;color:var(--txt2);letter-spacing:.04em}
+.kpi .k-val{font-size:1.62rem;font-weight:700;margin-top:7px;letter-spacing:-.02em}
+.kpi .k-val small{font-size:.8rem;color:var(--txt3);font-weight:500;margin-inline-start:3px}
+.kpi .k-sub{font-size:.76rem;color:var(--txt3);margin-top:5px}
+.k-sub .up{color:var(--pos)} .k-sub .down{color:var(--neg)}
+
+/* ---------- GRID / CARDS ---------- */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card h3{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.card h3 .en{font-size:.74rem;color:var(--txt3);font-weight:500;direction:ltr}
+.card .desc{font-size:.78rem;color:var(--txt3);margin-bottom:16px}
+.dot{width:8px;height:8px;border-radius:2px;background:var(--gold);display:inline-block}
+.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-7{grid-column:span 7}
+@media(max-width:900px){.col-8,.col-6,.col-4,.col-5,.col-7{grid-column:span 12}}
+
+/* ---------- CHARTS (SVG) ---------- */
+svg{width:100%;display:block;overflow:visible}
+.axis-line{stroke:var(--line);stroke-width:1}
+.grid-line{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;opacity:.5}
+.tick{fill:var(--txt3);font-size:11px}
+.bar{transition:opacity .15s} .bar:hover{opacity:.82}
+.lbl-val{fill:var(--txt);font-size:11px;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:var(--txt2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* ---------- TABLE ---------- */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--txt3);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;
+  cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+th:hover{color:var(--gold)}
+td.num,th.num{text-align:right}
+tbody tr:hover{background:rgba(216,181,107,.05)}
+tr.total-row td{font-weight:700;border-top:2px solid var(--gold-dim);background:rgba(216,181,107,.06)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:600}
+.pill.snb{background:rgba(125,166,224,.15);color:var(--blue)}
+.pill.rajhi{background:rgba(95,201,184,.15);color:var(--teal)}
+.bar-cell{position:relative}
+.bar-cell .mini{position:absolute;inset-inline-start:0;top:0;height:100%;background:rgba(216,181,107,.13);z-index:0}
+.bar-cell span{position:relative;z-index:1}
+
+/* ---------- INSIGHTS / NOTES ---------- */
+.notes-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:4px}
+.note{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:var(--ink2)}
+.note h4{font-size:.92rem;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.note ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.note li{font-size:.85rem;color:var(--txt2);padding-inline-start:18px;position:relative;line-height:1.5}
+.note li::before{content:"";position:absolute;inset-inline-start:0;top:9px;width:6px;height:6px;border-radius:50%}
+.note.good li::before{background:var(--teal)} .note.warn li::before{background:var(--gold)}
+.note.rec li::before{background:var(--blue)} .note.bad li::before{background:var(--rose)}
+.note li b{color:var(--txt);font-weight:700}
+.ic{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.ic.g{background:rgba(95,201,184,.15);color:var(--teal)} .ic.w{background:rgba(216,181,107,.15);color:var(--gold)}
+.ic.b{background:rgba(125,166,224,.15);color:var(--blue)} .ic.r{background:rgba(224,138,138,.15);color:var(--rose)}
+
+.section-title{font-size:1.15rem;font-weight:700;margin:34px 4px 16px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:"";width:4px;height:20px;background:var(--gold);border-radius:2px}
+.section-title .en{font-size:.78rem;color:var(--txt3);font-weight:500;direction:ltr}
+
+.tooltip{position:fixed;pointer-events:none;background:#060b14;border:1px solid var(--gold-dim);
+  border-radius:8px;padding:8px 12px;font-size:.8rem;color:var(--txt);z-index:999;opacity:0;transition:opacity .1s;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:240px}
+.empty{text-align:center;color:var(--txt3);padding:40px;font-size:.9rem}
+footer{margin-top:40px;text-align:center;color:var(--txt3);font-size:.78rem;border-top:1px solid var(--line);padding-top:20px}
+footer .en{direction:ltr}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="eyebrow">Treasury · Merchant Acquiring</div>
+      <h1>لوحة مطابقة عمولات البنوك</h1>
+      <div class="sub">تحليل عمولات نقاط البيع والتجارة الإلكترونية · البنك الأهلي SNB و مصرف الراجحي
+        <br><span class="en">Bank Commission Reconciliation Dashboard — Dec 2025 → May 2026</span></div>
+    </div>
+    <div class="badge" id="periodBadge">٦ أشهر · 272 سجلًّا</div>
+  </div>
+</header>
+
+<!-- FILTERS -->
+<div class="filters" id="filters">
+  <div class="fgroup"><label>الشهر · Month</label><div class="chips" data-dim="month"></div></div>
+  <div class="fgroup"><label>البنك · Bank</label><div class="chips" data-dim="bank"></div></div>
+  <div class="fgroup"><label>القناة · Channel</label><div class="chips" data-dim="channel"></div></div>
+  <div class="fgroup"><label>البطاقة · Card</label><div class="chips" data-dim="card"></div></div>
+  <div class="fgroup" style="flex:0 0 auto;display:flex;align-items:flex-end"><button class="reset" id="resetBtn">↺ إعادة تعيين</button></div>
+</div>
+
+<!-- KPIs -->
+<div class="kpis" id="kpis"></div>
+
+<!-- CHARTS ROW 1 -->
+<div class="grid">
+  <div class="card col-8">
+    <h3><span class="dot"></span> الاتجاه الشهري لإجمالي العمولات <span class="en">Monthly commission trend</span></h3>
+    <div class="desc">إجمالي العمولة (الرسوم + الضريبة) لكل شهر ضمن الفلاتر المحددة</div>
+    <div id="trendChart"></div>
+  </div>
+  <div class="card col-4">
+    <h3><span class="dot" style="background:var(--teal)"></span> التوزيع حسب القناة <span class="en">By channel</span></h3>
+    <div class="desc">نقاط البيع مقابل التجارة الإلكترونية</div>
+    <div id="donutChart"></div>
+    <div class="legend" id="donutLegend"></div>
+  </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div class="grid" style="margin-top:18px">
+  <div class="card col-5">
+    <h3><span class="dot" style="background:var(--blue)"></span> العمولة حسب نوع البطاقة <span class="en">By card scheme</span></h3>
+    <div class="desc">مقارنة Span · Visa · Master · Amex</div>
+    <div id="cardChart"></div>
+  </div>
+  <div class="card col-7">
+    <h3><span class="dot" style="background:var(--violet)"></span> أعلى التجار / الفروع <span class="en">Top merchants & branches</span></h3>
+    <div class="desc">أعلى 10 جهات حسب إجمالي العمولة</div>
+    <div id="merchChart"></div>
+  </div>
+</div>
+
+<!-- PIVOT TABLE -->
+<div class="section-title">جدول محوري ملخّص <span class="en">Pivot summary — bank × channel × month</span></div>
+<div class="card col-12">
+  <div class="desc" style="margin-bottom:14px">إجمالي العمولة موزّعًا حسب البنك والقناة عبر الأشهر — انقر على رأس العمود للترتيب</div>
+  <div class="tbl-wrap"><table id="pivotTable"></table></div>
+</div>
+
+<!-- DETAIL TABLE -->
+<div class="section-title">تفصيل البطاقات <span class="en">Card-level breakdown</span></div>
+<div class="card col-12">
+  <div class="desc" style="margin-bottom:14px">الرسوم والضريبة والإجمالي لكل صف بطاقة ضمن الفلاتر — اضغط الرأس للترتيب</div>
+  <div class="tbl-wrap" style="max-height:520px"><table id="detailTable"></table></div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="section-title">الملخص التنفيذي والتوصيات <span class="en">Executive summary & recommendations</span></div>
+<div class="notes-grid">
+  <div class="note good"><h4><span class="ic g">✓</span> أبرز النتائج · Key findings</h4><ul id="findings"></ul></div>
+  <div class="note warn"><h4><span class="ic w">!</span> ملاحظات جودة البيانات · Data quality</h4><ul id="quality"></ul></div>
+  <div class="note rec"><h4><span class="ic b">→</span> توصيات عملية · Recommendations</h4><ul id="recs"></ul></div>
+</div>
+
+<footer>
+  أُنشئت هذه اللوحة آليًا من ملف <span class="en">Trial.xlsx</span> · جميع البيانات مضمّنة داخل الملف وتعمل دون اتصال بالإنترنت
+  <br><span class="en">Self-contained · offline-ready · no external dependencies</span>
+</footer>
+</div>
+
+<div class="tooltip" id="tip"></div>
+
+<script>
+const RAW = {"months":["Dec 2025","Jan 2026","Feb 2026","Mar 2026","April 2026","May 2026"],"facts":[{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":804.04,"vat":120.53,"total":924.57},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":1565.45,"vat":234.98,"total":1800.43},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":870.2,"vat":130.61,"total":1000.81},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":726.62,"vat":109.01,"total":835.63},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":1325.03,"vat":198.76,"total":1523.79},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":277.13,"vat":41.6,"total":318.73},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":132.93,"vat":20.0,"total":152.93},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":215.35,"vat":32.33,"total":247.68},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":10.59,"vat":1.6,"total":12.19},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":730.37,"vat":109.69,"total":840.06},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":2007.78,"vat":301.27,"total":2309.05},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":632.45,"vat":94.87,"total":727.32},{"month":"Dec 2025","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"RYDSTU01","card":"Span","fees":57.74,"vat":8.66,"total":66.4},{"month":"Dec 2025","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":3478.87,"vat":521.83,"total":4000.7},{"month":"Dec 2025","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":4649.4,"vat":697.41,"total":5346.81},{"month":"Dec 2025","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":1666.3,"vat":250.03,"total":1916.33},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":774.08,"vat":890.19,"total":890.19},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":640.81,"vat":736.93,"total":736.93},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":327.51,"vat":376.64,"total":376.64},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":1.7,"vat":1.96,"total":1.96},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":16.92,"vat":19.46,"total":19.46},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":58.36,"vat":67.11,"total":67.11},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":36.02,"vat":41.42,"total":41.42},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":2.77,"vat":3.19,"total":3.19},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":4.09,"vat":4.7,"total":4.7},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":0,"vat":0,"total":0},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":12.47,"vat":14.34,"total":14.34},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":0,"vat":0,"total":0},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":0,"vat":0,"total":0},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":4.72,"vat":5.43,"total":5.43},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":14.64,"vat":16.84,"total":16.84},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":180.91,"vat":208.05,"total":208.05},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":266.71,"vat":306.72,"total":306.72},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":48.96,"vat":56.3,"total":56.3},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":0,"vat":0,"total":0},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":0,"vat":0,"total":0},{"month":"Dec 2025","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":0,"vat":0,"total":0},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":999.93,"vat":150.03,"total":1149.96},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":2267.26,"vat":340.2,"total":2607.46},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":1018.17,"vat":152.7,"total":1170.87},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Amex","fees":161.86,"vat":24.27,"total":186.13},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":1126.75,"vat":168.87,"total":1295.62},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":2936.07,"vat":440.42,"total":3376.49},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":596.88,"vat":89.56,"total":686.44},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Amex","fees":445.65,"vat":66.85,"total":512.5},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":102.62,"vat":15.51,"total":118.13},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":169.57,"vat":25.49,"total":195.06},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":52.66,"vat":7.9,"total":60.56},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":1205.11,"vat":180.58,"total":1385.69},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":3587.23,"vat":538.29,"total":4125.52},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":889.6,"vat":133.45,"total":1023.05},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Amex","fees":349.74,"vat":52.49,"total":402.23},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"RYDSTU01","card":"Span","fees":63.25,"vat":9.48,"total":72.73},{"month":"Jan 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"RYDSTU01","card":"Visa","fees":55.6,"vat":8.34,"total":63.94},{"month":"Jan 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":4008.07,"vat":601.19,"total":4609.26},{"month":"Jan 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":4918.42,"vat":737.92,"total":5656.34},{"month":"Jan 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":2032.07,"vat":304.85,"total":2336.92},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":1586.34,"vat":1824.29,"total":1824.29},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":2641.35,"vat":3037.55,"total":3037.55},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":1373.07,"vat":1579.03,"total":1579.03},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":39.81,"vat":45.78,"total":45.78},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":14.34,"vat":16.49,"total":16.49},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":5.29,"vat":6.08,"total":6.08},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":58.21,"vat":66.94,"total":66.94},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":18.74,"vat":21.55,"total":21.55},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":0.33,"vat":0.38,"total":0.38},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":86.42,"vat":99.38,"total":99.38},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":88.38,"vat":101.64,"total":101.64},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":6.87,"vat":7.9,"total":7.9},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":21.97,"vat":25.27,"total":25.27},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":16.62,"vat":19.11,"total":19.11},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":36.46,"vat":41.93,"total":41.93},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":396.06,"vat":455.47,"total":455.47},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":460.36,"vat":529.41,"total":529.41},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":129.96,"vat":149.45,"total":149.45},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":68.97,"vat":79.32,"total":79.32},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":35.84,"vat":41.22,"total":41.22},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":14.28,"vat":16.42,"total":16.42},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Span","fees":2.25,"vat":2.59,"total":2.59},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Visa","fees":0.8,"vat":0.92,"total":0.92},{"month":"Jan 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Master","fees":0,"vat":0,"total":0},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":405.85,"vat":60.82,"total":466.67},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":952.17,"vat":142.9,"total":1095.07},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":389.55,"vat":58.48,"total":448.03},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Amex","fees":176.67,"vat":26.5,"total":203.17},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":332.56,"vat":49.73,"total":382.29},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":646.58,"vat":96.91,"total":743.49},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":122.08,"vat":18.28,"total":140.36},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Amex","fees":104.14,"vat":15.62,"total":119.76},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":92.25,"vat":13.85,"total":106.1},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":56.36,"vat":8.45,"total":64.81},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":7.95,"vat":1.19,"total":9.14},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":442.01,"vat":66.19,"total":508.2},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":1099.06,"vat":164.97,"total":1264.03},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":642.06,"vat":96.31,"total":738.37},{"month":"Feb 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Amex","fees":252.03,"vat":37.81,"total":289.84},{"month":"Feb 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":3341.39,"vat":501.3,"total":3842.69},{"month":"Feb 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":4873.65,"vat":731.14,"total":5604.79},{"month":"Feb 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":1739.01,"vat":260.86,"total":1999.87},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":383.97,"vat":441.57,"total":441.57},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":905.92,"vat":1041.81,"total":1041.81},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":269.12,"vat":309.49,"total":309.49},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":12.02,"vat":13.82,"total":13.82},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":12.15,"vat":13.97,"total":13.97},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":677.36,"vat":778.96,"total":778.96},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Amex","fees":0.48,"vat":0.55,"total":0.55},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":32.14,"vat":36.96,"total":36.96},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":8.53,"vat":9.81,"total":9.81},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":1.36,"vat":1.56,"total":1.56},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":23.0,"vat":26.45,"total":26.45},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":9.06,"vat":10.42,"total":10.42},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":2.95,"vat":3.39,"total":3.39},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Amex","fees":0.57,"vat":0.66,"total":0.66},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":11.12,"vat":12.79,"total":12.79},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":4.03,"vat":4.63,"total":4.63},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":6.12,"vat":7.04,"total":7.04},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":64.8,"vat":74.52,"total":74.52},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":70.19,"vat":80.72,"total":80.72},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":48.84,"vat":56.17,"total":56.17},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":11.28,"vat":12.97,"total":12.97},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":2.19,"vat":2.52,"total":2.52},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":0.85,"vat":0.98,"total":0.98},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Span","fees":15.75,"vat":18.11,"total":18.11},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Visa","fees":25.25,"vat":29.04,"total":29.04},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Master","fees":6.59,"vat":7.58,"total":7.58},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Span","fees":0,"vat":0,"total":0},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Visa","fees":0,"vat":0,"total":0},{"month":"Feb 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Master","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":545.61,"vat":81.64,"total":627.25},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":1292.38,"vat":193.92,"total":1486.3},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":336.47,"vat":50.48,"total":386.95},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Amex","fees":134.66,"vat":20.22,"total":154.88},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":482.29,"vat":72.09,"total":554.38},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":1113.51,"vat":167.15,"total":1280.66},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":345.8,"vat":51.9,"total":397.7},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Amex","fees":8.46,"vat":1.28,"total":9.74},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":67.03,"vat":10.1,"total":77.13},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":58.81,"vat":8.84,"total":67.65},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":50.08,"vat":7.52,"total":57.6},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":530.05,"vat":79.51,"total":609.56},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":1568.83,"vat":235.37,"total":1804.2},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":505.36,"vat":75.83,"total":581.19},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Amex","fees":19.36,"vat":2.9,"total":22.26},{"month":"Mar 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"RYDSTU01","card":"Span","fees":30,"vat":4.5,"total":34.5},{"month":"Mar 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":18100.8,"vat":2715.67,"total":20816.47},{"month":"Mar 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":3242.56,"vat":486.4,"total":3728.96},{"month":"Mar 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":1798.24,"vat":269.72,"total":2067.96},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":590.44,"vat":679.01,"total":679.01},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":729.86,"vat":839.34,"total":839.34},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":292.97,"vat":336.92,"total":336.92},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":0.77,"vat":0.89,"total":0.89},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":10.73,"vat":12.34,"total":12.34},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":4.42,"vat":5.08,"total":5.08},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Amex","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":5.7,"vat":6.55,"total":6.55},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":1.16,"vat":1.33,"total":1.33},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":6.19,"vat":7.12,"total":7.12},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":1.21,"vat":1.39,"total":1.39},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Amex","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":2.81,"vat":3.23,"total":3.23},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":0.37,"vat":0.43,"total":0.43},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":98.49,"vat":113.26,"total":113.26},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":104.18,"vat":119.81,"total":119.81},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":22.56,"vat":25.94,"total":25.94},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Visa","fees":8.91,"vat":10.25,"total":10.25},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Master","fees":8.81,"vat":10.13,"total":10.13},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Span","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Visa","fees":0,"vat":0,"total":0},{"month":"Mar 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Master","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":844.09,"vat":126.15,"total":970.24},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":1882.68,"vat":282.5,"total":2165.18},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":1410.7,"vat":211.66,"total":1622.36},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Amex","fees":147.61,"vat":22.16,"total":169.77},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":753.48,"vat":112.75,"total":866.23},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":1147.07,"vat":172.15,"total":1319.22},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":308.17,"vat":46.21,"total":354.38},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Amex","fees":10.98,"vat":1.64,"total":12.62},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":115.34,"vat":17.33,"total":132.67},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":76.58,"vat":11.54,"total":88.12},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":27.08,"vat":4.08,"total":31.16},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":722.29,"vat":108.28,"total":830.57},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":1699.27,"vat":254.89,"total":1954.16},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":591.13,"vat":88.69,"total":679.82},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Amex","fees":126.2,"vat":18.93,"total":145.13},{"month":"April 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"RYDSTU01","card":"Visa","fees":7.99,"vat":1.2,"total":9.19},{"month":"April 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":2555.37,"vat":383.42,"total":2938.79},{"month":"April 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":3012.91,"vat":451.99,"total":3464.9},{"month":"April 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":2805.32,"vat":420.8,"total":3226.12},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":526.92,"vat":605.96,"total":605.96},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":437.66,"vat":503.31,"total":503.31},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":923.82,"vat":1062.39,"total":1062.39},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":5.45,"vat":6.27,"total":6.27},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":2.11,"vat":2.43,"total":2.43},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Amex","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":16.62,"vat":19.11,"total":19.11},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":7.39,"vat":8.5,"total":8.5},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":1.87,"vat":2.15,"total":2.15},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Amex","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":15.97,"vat":18.37,"total":18.37},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":1.28,"vat":1.47,"total":1.47},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":128.18,"vat":147.41,"total":147.41},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":158.21,"vat":181.94,"total":181.94},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":66.08,"vat":75.99,"total":75.99},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Span","fees":51.93,"vat":59.72,"total":59.72},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Visa","fees":14.33,"vat":16.48,"total":16.48},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Master","fees":76.17,"vat":87.6,"total":87.6},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Span","fees":0,"vat":0,"total":0},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Visa","fees":2.45,"vat":2.82,"total":2.82},{"month":"April 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Master","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Span","fees":766.43,"vat":115.11,"total":881.54},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Visa","fees":2015.05,"vat":302.4,"total":2317.45},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Master","fees":1131.94,"vat":169.8,"total":1301.74},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"65","card":"Amex","fees":154.18,"vat":23.12,"total":177.3},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Span","fees":798.97,"vat":119.75,"total":918.72},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Visa","fees":2488.11,"vat":373.39,"total":2861.5},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Master","fees":954.93,"vat":143.31,"total":1098.24},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"197","card":"Amex","fees":246.9,"vat":37.05,"total":283.95},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Span","fees":85.72,"vat":12.93,"total":98.65},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Visa","fees":431.95,"vat":64.81,"total":496.76},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"505","card":"Master","fees":26.32,"vat":3.95,"total":30.27},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Span","fees":936.07,"vat":140.32,"total":1076.39},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Visa","fees":3242.8,"vat":486.71,"total":3729.51},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Master","fees":828.95,"vat":124.38,"total":953.33},{"month":"May 2026","bank":"SNB","channel":"POS","section":"SNB POS","merchant":"608","card":"Amex","fees":437.2,"vat":65.6,"total":502.8},{"month":"May 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Span","fees":2372.85,"vat":355.88,"total":2728.73},{"month":"May 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Visa","fees":3816.28,"vat":572.52,"total":4388.8},{"month":"May 2026","bank":"SNB","channel":"Ecommerce","section":"SNB Ecomm","merchant":"Ecommerce (all)","card":"Master","fees":1058.59,"vat":158.8,"total":1217.39},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Span","fees":790.59,"vat":909.18,"total":909.18},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Visa","fees":1016.76,"vat":1169.27,"total":1169.27},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"110","card":"Master","fees":669.5,"vat":769.93,"total":769.93},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Visa","fees":7.14,"vat":8.21,"total":8.21},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Master","fees":2.88,"vat":3.31,"total":3.31},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD01","card":"Amex","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Visa","fees":48.99,"vat":56.34,"total":56.34},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"TAIF","card":"Master","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Visa","fees":12.09,"vat":13.9,"total":13.9},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Master","fees":1,"vat":1.15,"total":1.15},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Abha","card":"Amex","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Visa","fees":0.88,"vat":1.01,"total":1.01},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Jazan","card":"Master","fees":0.32,"vat":0.37,"total":0.37},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Span","fees":156.12,"vat":179.54,"total":179.54},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Visa","fees":154.28,"vat":177.42,"total":177.42},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"703","card":"Master","fees":112.01,"vat":128.81,"total":128.81},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Visa","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Master","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Tabuk","card":"Amex","fees":2.41,"vat":2.77,"total":2.77},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Visa","fees":28.41,"vat":32.67,"total":32.67},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"Hafouf","card":"Master","fees":7.99,"vat":9.19,"total":9.19},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Span","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Visa","fees":0,"vat":0,"total":0},{"month":"May 2026","bank":"Al Rajhi","channel":"POS","section":"Rajhi POS","merchant":"JEDSTUD02","card":"Master","fees":0,"vat":0,"total":0}]};
+const FMT = n => (n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}));
+const FMT2 = n => (n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const SAR = '<small>﷼</small>';
+const COL = {Span:'#7da6e0',Visa:'#d8b56b',Master:'#5fc9b8',Amex:'#a98ad8',POS:'#d8b56b',Ecommerce:'#5fc9b8',SNB:'#7da6e0','Al Rajhi':'#5fc9b8'};
+const MONTHS = RAW.months;
+const tip = document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(e)}
+function moveTip(e){const x=e.clientX,y=e.clientY;tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-10)+'px';tip.style.top=(y-tip.offsetHeight-10)+'px'}
+function hideTip(){tip.style.opacity=0}
+
+// ---- FILTER STATE ----
+const DIMS=['month','bank','channel','card'];
+const opts={month:MONTHS,bank:['SNB','Al Rajhi'],channel:['POS','Ecommerce'],card:['Span','Visa','Master','Amex']};
+const sel={month:new Set(),bank:new Set(),channel:new Set(),card:new Set()};
+
+function buildChips(){
+  DIMS.forEach(d=>{
+    const box=document.querySelector(`.chips[data-dim="${d}"]`);
+    box.innerHTML='';
+    opts[d].forEach(o=>{
+      const b=document.createElement('button');b.className='chip';b.textContent=o;
+      b.onclick=()=>{sel[d].has(o)?sel[d].delete(o):sel[d].add(o);b.classList.toggle('on');render()};
+      box.appendChild(b);
+    });
+  });
+}
+function filtered(){
+  return RAW.facts.filter(f=>DIMS.every(d=>sel[d].size===0||sel[d].has(f[d])));
+}
+document.getElementById('resetBtn').onclick=()=>{
+  DIMS.forEach(d=>sel[d].clear());
+  document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
+  render();
+};
+
+// ---- AGGREGATION HELPERS ----
+function sumBy(rows,key){const m={};rows.forEach(r=>{m[r[key]]=(m[r[key]]||0)+r.total});return m}
+function sum(rows,f='total'){return rows.reduce((a,r)=>a+r[f],0)}
+
+// ---- KPIs ----
+function renderKPIs(rows){
+  const tot=sum(rows), fees=sum(rows,'fees'), vat=sum(rows,'vat');
+  const byMonth=sumBy(rows,'month');
+  const monthsActive=MONTHS.filter(m=>byMonth[m]!=null);
+  const avg=monthsActive.length?tot/monthsActive.length:0;
+  // MoM on last two active months (in calendar order)
+  const ordered=MONTHS.filter(m=>byMonth[m]);
+  let mom=null;
+  if(ordered.length>=2){const a=byMonth[ordered[ordered.length-2]],b=byMonth[ordered[ordered.length-1]];if(a)mom=(b-a)/a*100}
+  const banks=sumBy(rows,'bank');
+  const snbShare=tot?((banks['SNB']||0)/tot*100):0;
+  const vatRate=fees?(vat/fees*100):0;
+  const k=[
+    {l:'إجمالي العمولات · Total commission',v:FMT(tot),u:SAR,s:`${rows.length} سجل · ${monthsActive.length} أشهر`,c:''},
+    {l:'متوسط شهري · Monthly average',v:FMT(avg),u:SAR,s:mom!=null?`آخر تغيّر ${mom>=0?'<span class="up">▲ '+mom.toFixed(1):'<span class="down">▼ '+Math.abs(mom).toFixed(1)}%</span>`:'—',c:'t'},
+    {l:'إجمالي الرسوم · Fees',v:FMT(fees),u:SAR,s:`الضريبة ${FMT(vat)} ﷼`,c:'b'},
+    {l:'نصيب الأهلي SNB · SNB share',v:snbShare.toFixed(1),u:'<small>%</small>',s:`الراجحي ${(100-snbShare).toFixed(1)}%`,c:'v'},
+    {l:'متوسط نسبة الضريبة · VAT rate',v:vatRate.toFixed(1),u:'<small>%</small>',s:'الرسوم → الضريبة',c:'t'},
+  ];
+  document.getElementById('kpis').innerHTML=k.map(x=>
+    `<div class="kpi ${x.c}"><div class="k-label">${x.l}</div><div class="k-val num">${x.v}${x.u}</div><div class="k-sub">${x.s}</div></div>`).join('');
+}
+
+// ---- TREND (line + area) ----
+function renderTrend(rows){
+  const W=720,H=300,pad={t:24,r:24,b:42,l:64};
+  const byMonth=sumBy(rows,'month');
+  const pts=MONTHS.map(m=>({m,v:byMonth[m]||0}));
+  const max=Math.max(...pts.map(p=>p.v),1);
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const x=i=>pad.l+(pts.length<=1?iw/2:i/(pts.length-1)*iw);
+  const y=v=>pad.t+ih-(v/max)*ih;
+  let g='';for(let i=0;i<=4;i++){const yy=pad.t+ih-i/4*ih;const val=max*i/4;
+    g+=`<line class="grid-line" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>
+        <text class="tick" x="${pad.l-10}" y="${yy+4}" text-anchor="end">${FMT(val)}</text>`}
+  const line=pts.map((p,i)=>`${x(i)},${y(p.v)}`).join(' ');
+  const area=`${pad.l},${pad.t+ih} ${line} ${x(pts.length-1)},${pad.t+ih}`;
+  const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="var(--gold)" stroke="var(--ink)" stroke-width="2"
+    onmousemove='showTip(event,"<b>${p.m}</b><br>${FMT2(p.v)} ﷼")' onmouseleave="hideTip()" style="cursor:pointer"/>`).join('');
+  const vlabels=pts.map((p,i)=>p.v>0?`<text class="lbl-val" x="${x(i)}" y="${y(p.v)-12}" text-anchor="middle">${FMT(p.v)}</text>`:'').join('');
+  const xlabels=pts.map((p,i)=>`<text class="tick" x="${x(i)}" y="${H-16}" text-anchor="middle">${p.m}</text>`).join('');
+  document.getElementById('trendChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--gold)" stop-opacity="0.32"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+    ${g}<polygon points="${area}" fill="url(#ag)"/>
+    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${vlabels}${dots}${xlabels}</svg>`;
+}
+
+// ---- DONUT (channel) ----
+function renderDonut(rows){
+  const by=sumBy(rows,'channel');const entries=Object.entries(by).filter(([,v])=>v>0);
+  const tot=entries.reduce((a,[,v])=>a+v,0);
+  const S=220,cx=S/2,cy=S/2,r=78,rin=48;let a0=-Math.PI/2;let paths='';
+  if(tot===0){document.getElementById('donutChart').innerHTML='<div class="empty">لا توجد بيانات</div>';document.getElementById('donutLegend').innerHTML='';return}
+  entries.forEach(([k,v])=>{
+    const ang=v/tot*2*Math.PI,a1=a0+ang;
+    const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    const xi0=cx+rin*Math.cos(a1),yi0=cy+rin*Math.sin(a1),xi1=cx+rin*Math.cos(a0),yi1=cy+rin*Math.sin(a0);
+    const large=ang>Math.PI?1:0;
+    paths+=`<path d="M${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1} L${xi0},${yi0} A${rin},${rin} 0 ${large} 0 ${xi1},${yi1} Z"
+      fill="${COL[k]}" stroke="var(--panel)" stroke-width="2" style="cursor:pointer"
+      onmousemove='showTip(event,"<b>${k}</b><br>${FMT2(v)} ﷼<br>${(v/tot*100).toFixed(1)}%")' onmouseleave="hideTip()"/>`;
+    a0=a1;
+  });
+  document.getElementById('donutChart').innerHTML=`<svg viewBox="0 0 ${S} ${S}" style="max-width:230px;margin:6px auto 0">
+    ${paths}<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="var(--txt2)" font-size="11">الإجمالي</text>
+    <text x="${cx}" y="${cy+15}" text-anchor="middle" fill="var(--txt)" font-size="15" font-weight="700" class="num">${FMT(tot)}</text></svg>`;
+  document.getElementById('donutLegend').innerHTML=entries.map(([k,v])=>
+    `<span><i style="background:${COL[k]}"></i>${k} · ${(v/tot*100).toFixed(0)}%</span>`).join('');
+}
+
+// ---- CARD BARS ----
+function renderCards(rows){
+  const by=sumBy(rows,'card');
+  const order=['Span','Visa','Master','Amex'].filter(c=>by[c]);
+  const W=440,bh=42,gap=14,pad={l:70,r:80,t:8};
+  const H=pad.t+order.length*(bh+gap);
+  const max=Math.max(...order.map(c=>by[c]),1);
+  const iw=W-pad.l-pad.r;
+  let bars=order.map((c,i)=>{
+    const v=by[c],w=v/max*iw,yy=pad.t+i*(bh+gap);
+    return `<text class="tick" x="${pad.l-10}" y="${yy+bh/2+4}" text-anchor="end" fill="var(--txt2)" font-size="12">${c}</text>
+      <rect class="bar" x="${pad.l}" y="${yy}" width="${w}" height="${bh}" rx="6" fill="${COL[c]}"
+        onmousemove='showTip(event,"<b>${c}</b><br>${FMT2(v)} ﷼")' onmouseleave="hideTip()"/>
+      <text class="lbl-val" x="${pad.l+w+8}" y="${yy+bh/2+4}">${FMT(v)}</text>`;
+  }).join('');
+  document.getElementById('cardChart').innerHTML=order.length?`<svg viewBox="0 0 ${W} ${H}">${bars}</svg>`:'<div class="empty">لا توجد بيانات</div>';
+}
+
+// ---- MERCHANT BARS (top 10) ----
+function renderMerchants(rows){
+  const by=sumBy(rows,'merchant');
+  const arr=Object.entries(by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const W=620,bh=28,gap=9,pad={l:130,r:90,t:14};
+  const H=pad.t+arr.length*(bh+gap);
+  const max=Math.max(...arr.map(([,v])=>v),1),iw=W-pad.l-pad.r;
+  let bars=arr.map(([k,v],i)=>{
+    const w=v/max*iw,yy=pad.t+i*(bh+gap);
+    return `<text class="tick" x="${pad.l-10}" y="${yy+bh/2+4}" text-anchor="end" fill="var(--txt2)" font-size="11.5">${k}</text>
+      <rect class="bar" x="${pad.l}" y="${yy}" width="${w}" height="${bh}" rx="5" fill="var(--violet)" opacity="${0.55+0.45*(v/max)}"
+        onmousemove='showTip(event,"<b>${k}</b><br>${FMT2(v)} ﷼")' onmouseleave="hideTip()"/>
+      <text class="lbl-val" x="${pad.l+w+8}" y="${yy+bh/2+4}">${FMT(v)}</text>`;
+  }).join('');
+  document.getElementById('merchChart').innerHTML=arr.length?`<svg viewBox="0 0 ${W} ${H}">${bars}</svg>`:'<div class="empty">لا توجد بيانات</div>';
+}
+
+// ---- PIVOT TABLE (bank×channel rows, months cols) ----
+let pivotSort={col:-1,dir:-1};
+function renderPivot(rows){
+  const combos=[['SNB','POS'],['SNB','Ecommerce'],['Al Rajhi','POS'],['Al Rajhi','Ecommerce']];
+  const data=combos.map(([b,c])=>{
+    const r={bank:b,channel:c,cells:{},total:0};
+    MONTHS.forEach(m=>{
+      const v=rows.filter(x=>x.bank===b&&x.channel===c&&x.month===m).reduce((a,x)=>a+x.total,0);
+      r.cells[m]=v;r.total+=v;
+    });return r;
+  }).filter(r=>r.total>0);
+  const colTotals={};MONTHS.forEach(m=>colTotals[m]=data.reduce((a,r)=>a+r.cells[m],0));
+  const grand=data.reduce((a,r)=>a+r.total,0);
+  let sorted=[...data];
+  if(pivotSort.col>=0){const key=pivotSort.col<MONTHS.length?MONTHS[pivotSort.col]:'__t';
+    sorted.sort((a,b)=>{const av=key==='__t'?a.total:a.cells[key],bv=key==='__t'?b.total:b.cells[key];return (av-bv)*pivotSort.dir})}
+  const head=`<thead><tr><th onclick="setPivotSort(-2)">البنك / القناة</th>`+
+    MONTHS.map((m,i)=>`<th class="num" onclick="setPivotSort(${i})">${m}</th>`).join('')+
+    `<th class="num" onclick="setPivotSort(${MONTHS.length})">الإجمالي</th></tr></thead>`;
+  const body=sorted.map(r=>`<tr><td><span class="pill ${r.bank==='SNB'?'snb':'rajhi'}">${r.bank}</span> ${r.channel}</td>`+
+    MONTHS.map(m=>`<td class="num">${r.cells[m]?FMT(r.cells[m]):'<span style="color:var(--txt3)">—</span>'}</td>`).join('')+
+    `<td class="num"><b>${FMT(r.total)}</b></td></tr>`).join('');
+  const foot=`<tr class="total-row"><td>الإجمالي · Total</td>`+
+    MONTHS.map(m=>`<td class="num">${FMT(colTotals[m])}</td>`).join('')+`<td class="num">${FMT(grand)}</td></tr>`;
+  document.getElementById('pivotTable').innerHTML=head+'<tbody>'+body+foot+'</tbody>';
+}
+function setPivotSort(c){if(c===-2)return;if(pivotSort.col===c)pivotSort.dir*=-1;else{pivotSort.col=c;pivotSort.dir=-1}renderPivot(filtered())}
+
+// ---- DETAIL TABLE ----
+let detSort={col:'total',dir:-1};
+function renderDetail(rows){
+  const cols=[['month','الشهر'],['bank','البنك'],['channel','القناة'],['merchant','التاجر'],['card','البطاقة'],['fees','الرسوم'],['vat','الضريبة'],['total','الإجمالي']];
+  let data=[...rows].sort((a,b)=>{const v=a[detSort.col]>b[detSort.col]?1:a[detSort.col]<b[detSort.col]?-1:0;return v*detSort.dir});
+  const maxT=Math.max(...rows.map(r=>r.total),1);
+  const head='<thead><tr>'+cols.map(([k,l])=>`<th class="${['fees','vat','total'].includes(k)?'num':''}" onclick="setDetSort('${k}')">${l}${detSort.col===k?(detSort.dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead>';
+  const body=data.slice(0,300).map(r=>`<tr>
+    <td>${r.month}</td><td><span class="pill ${r.bank==='SNB'?'snb':'rajhi'}">${r.bank}</span></td>
+    <td>${r.channel}</td><td>${r.merchant}</td><td>${r.card}</td>
+    <td class="num">${FMT2(r.fees)}</td><td class="num">${FMT2(r.vat)}</td>
+    <td class="num bar-cell"><div class="mini" style="width:${r.total/maxT*100}%"></div><span><b>${FMT2(r.total)}</b></span></td></tr>`).join('');
+  document.getElementById('detailTable').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+function setDetSort(c){if(detSort.col===c)detSort.dir*=-1;else{detSort.col=c;detSort.dir=-1}renderDetail(filtered())}
+
+// ---- INSIGHTS (computed once on full data) ----
+function buildInsights(){
+  const all=RAW.facts;
+  const byMonth=sumBy(all,'month');
+  const ord=MONTHS.map(m=>({m,v:byMonth[m]||0}));
+  const peak=ord.reduce((a,b)=>b.v>a.v?b:a);
+  const low=ord.reduce((a,b)=>b.v<a.v?b:a);
+  const byBank=sumBy(all,'bank'),byChan=sumBy(all,'channel'),byCard=sumBy(all,'card');
+  const tot=sum(all);
+  const topCard=Object.entries(byCard).sort((a,b)=>b[1]-a[1])[0];
+  const byMerch=sumBy(all,'merchant');
+  const topMerch=Object.entries(byMerch).sort((a,b)=>b[1]-a[1])[0];
+  const dec=byMonth['Dec 2025'],may=byMonth['May 2026'];
+  const growth=((may-dec)/dec*100);
+  const fees=sum(all,'fees'),vat=sum(all,'vat');
+
+  document.getElementById('findings').innerHTML=[
+    `بلغ إجمالي العمولات على مدى الأشهر الستة <b>${FMT2(tot)} ﷼</b> بواقع متوسط شهري <b>${FMT(tot/6)} ﷼</b>.`,
+    `<b>${peak.m}</b> هو شهر الذروة (<b>${FMT(peak.v)} ﷼</b>) بينما <b>${low.m}</b> هو الأدنى (<b>${FMT(low.v)} ﷼</b>) — تباين يفوق <b>${(peak.v/low.v).toFixed(1)}×</b>.`,
+    `البنك الأهلي <b>SNB</b> يستحوذ على <b>${(byBank.SNB/tot*100).toFixed(1)}%</b> من العمولات مقابل <b>${(byBank['Al Rajhi']/tot*100).toFixed(1)}%</b> للراجحي.`,
+    `قناة <b>${byChan.POS>byChan.Ecommerce?'نقاط البيع POS':'التجارة الإلكترونية'}</b> هي الأعلى، وأكثر بطاقة تكلفةً هي <b>${topCard[0]}</b> (${FMT(topCard[1])} ﷼).`,
+    `أعلى جهة من حيث العمولة: <b>${topMerch[0]}</b> بإجمالي <b>${FMT(topMerch[1])} ﷼</b>.`,
+    `العمولات في مايو ٢٠٢٦ ${growth>=0?'أعلى':'أقل'} من ديسمبر ٢٠٢٥ بنسبة <b>${Math.abs(growth).toFixed(1)}%</b> مع تذبذب شهري واضح.`,
+  ].map(t=>`<li>${t}</li>`).join('');
+
+  document.getElementById('quality').innerHTML=[
+    `وُجد شيتان متطابقان تمامًا: <b>"May"</b> و <b>"May 2026"</b> — تم استبعاد المكرر لتفادي ازدواج الحساب.`,
+    `قسم التجارة الإلكترونية في SNB لا يحتوي تصنيف "تاجر"، فالصفوف مجمّعة على مستوى البطاقة فقط (صُنّفت كـ "Ecommerce (all)").`,
+    `شيت <b>فبراير ٢٠٢٦</b> يفتقد صفّ التسمية "Total Ecomm" في عمود الملخص رغم وجود القيمة — تفاوت في القالب.`,
+    `توجد قيم سالبة (استردادات/تسويات) في بعض الأشهر ضمن أعمدة الرسوم — صحيحة محاسبيًا لكنها تحتاج توثيقًا.`,
+    `صفوف عديدة بقيمة صفرية (فروع بلا حركة مثل RYDSTU02 / Tabuk) — تضخّم عدد الصفوف دون قيمة تحليلية.`,
+    `أرقام بفواصل عشرية طويلة جدًا (خطأ تقريب عائم) — يُنصح بالتقريب إلى منزلتين عند التصدير.`,
+  ].map(t=>`<li>${t}</li>`).join('');
+
+  document.getElementById('recs').innerHTML=[
+    `توحيد قالب الأشهر في جدول واحد طويل (Long format) بأعمدة: الشهر/البنك/القناة/التاجر/البطاقة — يسهّل التحليل الآلي ويمنع تكرار الشيتات.`,
+    `إضافة عمود "معدّل العمولة %" (العمولة ÷ قيمة المبيعات) لقياس التكلفة الفعلية ومقارنة البنكين بعدالة.`,
+    `التفاوض على شريحة <b>التجارة الإلكترونية</b> تحديدًا، فهي تمثّل حصة كبيرة وذات معدّل ضريبة مرتفع.`,
+    `حذف الفروع الصفرية من التقارير الشهرية أو فصلها في ملحق منفصل لتقليل الضوضاء.`,
+    `أتمتة المطابقة بربط أكواد الحسابات (5328010/20/30/50) بنوع البطاقة آليًا للكشف الفوري عن أي عدم تطابق.`,
+    `إنشاء حدّ تنبيه عند تجاوز عمولة شهر ما المتوسط بـ ±25% (مثل قفزة مارس) لمراجعة السبب فورًا.`,
+  ].map(t=>`<li>${t}</li>`).join('');
+}
+
+// ---- MASTER RENDER ----
+function render(){
+  const rows=filtered();
+  document.getElementById('periodBadge').textContent=
+    `${[...new Set(rows.map(r=>r.month))].length} أشهر · ${rows.length} سجلًّا`;
+  if(rows.length===0){
+    document.getElementById('kpis').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات مطابقة للفلاتر المحددة — جرّب إعادة التعيين.</div>';
+    ['trendChart','donutChart','cardChart','merchChart'].forEach(id=>document.getElementById(id).innerHTML='<div class="empty">—</div>');
+    document.getElementById('pivotTable').innerHTML='';document.getElementById('detailTable').innerHTML='';
+    document.getElementById('donutLegend').innerHTML='';return;
+  }
+  renderKPIs(rows);renderTrend(rows);renderDonut(rows);renderCards(rows);renderMerchants(rows);
+  renderPivot(rows);renderDetail(rows);
+}
+document.addEventListener('mousemove',e=>{if(tip.style.opacity==1)moveTip(e)});
+buildChips();buildInsights();render();
+</script>
+</body>
+</html>
